@@ -1,4 +1,4 @@
-const CACHE = "dashboard-iqbal-v3";
+const CACHE = "dashboard-iqbal-v4";
 const ASSETS = [
   "./",
   "./index.html",
