@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Dashboard Iqbal</title>
+  <meta name="description" content="Dashboard pribadi Iqbal - To-Do List" />
+  <meta name="theme-color" content="#f6f6f7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Dashboard" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Splash / loading -->
+  <div class="splash" id="splash">
+    <div class="logo logo-lg"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
+  </div>
+
+  <!-- Login -->
+  <div class="auth" id="auth" hidden>
+    <form class="auth-card" id="authForm" autocomplete="on">
+      <div class="logo logo-lg"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></div>
+      <h1 id="authTitle">Masuk ke Dashboard</h1>
+      <p class="muted" id="authSub">Login biar task kamu sinkron di semua perangkat.</p>
+      <label class="field">
+        <span>Email</span>
+        <input id="aEmail" type="email" placeholder="nama@email.com" required autocomplete="email" />
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input id="aPass" type="password" placeholder="Minimal 6 karakter" required minlength="6" autocomplete="current-password" />
+      </label>
+      <p class="auth-msg" id="authMsg" hidden></p>
+      <button type="submit" class="btn btn-primary btn-block" id="authSubmit">Masuk</button>
+      <p class="auth-switch muted">
+        <span id="authSwitchText">Belum punya akun?</span>
+        <button type="button" id="authSwitch">Daftar</button>
+      </p>
+    </form>
+  </div>
+
+  <div class="app" id="app" hidden>
+    <!-- Sidebar (desktop) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        </div>
+        <span class="brand-name">Dashboard Iqbal</span>
+      </div>
+
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input id="searchInput" type="text" placeholder="Cari task..." />
+        <kbd>/</kbd>
+      </label>
+
+      <nav class="nav">
+        <button type="button" class="nav-item active" data-page="todo">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="M9 4v16M9 10h11" /></svg>
+          To-Do List
+        </button>
+        <button type="button" class="nav-item" data-page="finance">
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3" /><path d="M3 10h18M16 14h2" /></svg>
+          Keuangan
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button class="nav-item" id="installBtnSide" hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+          Install Aplikasi
+        </button>
+        <button class="nav-item" id="clearDoneBtn">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+          Hapus task selesai
+        </button>
+        <div class="user-box">
+          <div class="avatar" id="userAvatar">I</div>
+          <span class="user-email" id="userEmail"></span>
+          <button class="icon-btn logout-btn" title="Keluar">
+            <svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H4" /></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Mobile top bar -->
+      <div class="mobile-bar">
+        <div class="brand">
+          <div class="logo">
+            <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </div>
+          <span class="brand-name">Dashboard</span>
+        </div>
+        <div class="mobile-actions">
+          <button class="icon-btn" id="installBtnMobile" hidden title="Install aplikasi">
+            <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+          </button>
+          <button class="icon-btn logout-btn" title="Keluar">
+            <svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H4" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <header class="header">
+        <div>
+          <h1 id="greeting">Halo, Iqbal</h1>
+          <p id="today" class="muted"></p>
+        </div>
+        <button class="btn btn-outline desktop-only" id="addBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+          <span id="addBtnLabel">Tambah Task</span>
+        </button>
+      </header>
+
+      <!-- Mobile page switcher -->
+      <div class="page-switch mobile-only" id="mobilePageSwitch">
+        <button type="button" class="page-pill active" data-page="todo">To-Do List</button>
+        <button type="button" class="page-pill" data-page="finance">Keuangan</button>
+      </div>
+
+      <!-- PAGE: TO-DO -->
+      <div id="pageTodo" class="page-view">
+
+      <!-- Mobile search -->
+      <label class="search mobile-only">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input id="searchInputMobile" type="text" placeholder="Cari task..." />
+      </label>
+
+      <!-- Stats -->
+      <section class="stats">
+        <div class="card stat stat-progress">
+          <div class="stat-icon orange">
+            <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6" /></svg>
+          </div>
+          <p class="stat-label">Progress Keseluruhan</p>
+          <div class="stat-value"><span id="pctValue">0</span><span class="faded">%</span></div>
+          <div class="bar"><div class="bar-fill" id="pctBar"></div></div>
+          <p class="muted small" id="pctText">0 dari 0 task selesai</p>
+        </div>
+        <div class="card stat">
+          <div class="stat-icon gray">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /></svg>
+          </div>
+          <p class="stat-label">To Do</p>
+          <div class="stat-value" id="countTodo">0</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-icon amber">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M12 8v4l2.5 2" /></svg>
+          </div>
+          <p class="stat-label">In Progress</p>
+          <div class="stat-value" id="countProgress">0</div>
+        </div>
+        <div class="card stat">
+          <div class="stat-icon green">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><path d="M8.5 12.5l2.5 2.5 4.5-5" /></svg>
+          </div>
+          <p class="stat-label">Selesai</p>
+          <div class="stat-value" id="countDone">0</div>
+        </div>
+      </section>
+
+      <!-- Mobile tabs -->
+      <div class="tabs mobile-only" id="tabs">
+        <button class="tab active" data-tab="todo">To Do <span data-count="todo">0</span></button>
+        <button class="tab" data-tab="progress">Progress <span data-count="progress">0</span></button>
+        <button class="tab" data-tab="done">Selesai <span data-count="done">0</span></button>
+      </div>
+
+      <!-- Board -->
+      <section class="board" id="board">
+        <div class="column panel" data-col="todo">
+          <div class="panel-head">
+            <div>
+              <h2>To Do</h2>
+              <p class="muted small">Belum dikerjakan</p>
+            </div>
+            <span class="pill pill-gray" data-count="todo">0</span>
+          </div>
+          <div class="list" data-list="todo"></div>
+        </div>
+        <div class="column panel" data-col="progress">
+          <div class="panel-head">
+            <div>
+              <h2>In Progress</h2>
+              <p class="muted small">Sedang dikerjakan</p>
+            </div>
+            <span class="pill pill-amber" data-count="progress">0</span>
+          </div>
+          <div class="list" data-list="progress"></div>
+        </div>
+        <div class="column panel" data-col="done">
+          <div class="panel-head">
+            <div>
+              <h2>Selesai</h2>
+              <p class="muted small">Sudah beres</p>
+            </div>
+            <span class="pill pill-green" data-count="done">0</span>
+          </div>
+          <div class="list" data-list="done"></div>
+        </div>
+      </section>
+      </div>
+
+      <!-- PAGE: KEUANGAN -->
+      <div id="pageFinance" class="page-view" hidden>
+        <section class="stats stats-3">
+          <div class="card stat">
+            <div class="stat-icon orange">
+              <svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg>
+            </div>
+            <p class="stat-label">Pengeluaran Hari Ini</p>
+            <div class="stat-value money" id="finTodayOut">Rp 0</div>
+            <p class="muted small">Otomatis reset tiap hari</p>
+          </div>
+          <div class="card stat">
+            <div class="stat-icon green">
+              <svg viewBox="0 0 24 24"><path d="M17 7L7 17M7 17h9M7 17V8" /></svg>
+            </div>
+            <p class="stat-label">Pemasukan Hari Ini</p>
+            <div class="stat-value money" id="finTodayIn">Rp 0</div>
+            <p class="muted small" id="finTodayCount">0 transaksi hari ini</p>
+          </div>
+          <div class="card stat">
+            <div class="stat-icon amber">
+              <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 10h16" /></svg>
+            </div>
+            <p class="stat-label">Selisih Bulan Ini</p>
+            <div class="stat-value money" id="finMonthNet">Rp 0</div>
+            <p class="muted small" id="finMonthRatio">Masuk Rp 0 · Keluar Rp 0</p>
+          </div>
+        </section>
+
+        <section class="fin-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Transaksi Hari Ini</h2>
+                <p class="muted small" id="finTodayDateLabel">Hari ini</p>
+              </div>
+              <span class="pill pill-gray" id="finTodayBadge">0</span>
+            </div>
+            <div class="list" id="finTodayList"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Rekap Bulanan</h2>
+                <p class="muted small" id="finMonthLabel">-</p>
+              </div>
+              <div class="month-nav">
+                <button type="button" class="icon-btn" id="prevMonthBtn" title="Bulan sebelumnya">
+                  <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
+                </button>
+                <button type="button" class="icon-btn" id="nextMonthBtn" title="Bulan berikutnya">
+                  <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="recap-card card">
+              <div class="recap-row">
+                <span class="muted">Total Pemasukan</span>
+                <strong class="text-green" id="recapIn">Rp 0</strong>
+              </div>
+              <div class="recap-row">
+                <span class="muted">Total Pengeluaran</span>
+                <strong class="text-orange" id="recapOut">Rp 0</strong>
+              </div>
+              <div class="bar recap-bar"><div class="bar-fill" id="recapBar"></div></div>
+              <div class="recap-row recap-total">
+                <span>Selisih Bersih</span>
+                <strong id="recapNet">Rp 0</strong>
+              </div>
+            </div>
+            <div class="list recap-days" id="finMonthDays"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating add button (mobile) -->
+  <button class="fab mobile-only" id="fabBtn" hidden aria-label="Tambah task">
+    <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+  </button>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal" hidden>
+    <form class="modal" id="taskForm" autocomplete="off">
+      <div class="modal-head">
+        <h3 id="modalTitle">Tambah Task</h3>
+        <button type="button" class="icon-btn" id="closeModal" aria-label="Tutup">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <label class="field">
+        <span>Nama task</span>
+        <input id="fTitle" type="text" placeholder="Contoh: Kerjain laporan" required maxlength="120" />
+      </label>
+      <label class="field">
+        <span>Catatan <em>(opsional)</em></span>
+        <textarea id="fNote" rows="3" placeholder="Detail tambahan..." maxlength="500"></textarea>
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Deadline <em>(opsional)</em></span>
+          <input id="fDue" type="date" />
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select id="fStatus">
+            <option value="todo">To Do</option>
+            <option value="progress">In Progress</option>
+            <option value="done">Selesai</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger-ghost" id="deleteBtn" hidden>Hapus</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-outline" id="cancelBtn">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Transaksi -->
+  <div class="modal-backdrop" id="txModal" hidden>
+    <form class="modal" id="txForm" autocomplete="off">
+      <div class="modal-head">
+        <h3 id="txModalTitle">Catat Transaksi</h3>
+        <button type="button" class="icon-btn" id="closeTxModal" aria-label="Tutup">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div class="type-switch" id="txTypeSwitch">
+        <button type="button" class="type-btn active expense" data-type="expense">Pengeluaran</button>
+        <button type="button" class="type-btn income" data-type="income">Pemasukan</button>
+      </div>
+      <label class="field">
+        <span>Nominal (Rp)</span>
+        <input id="txAmount" type="text" inputmode="numeric" placeholder="Contoh: 25.000" required />
+      </label>
+      <label class="field">
+        <span>Catatan <em>(opsional)</em></span>
+        <input id="txNote" type="text" placeholder="Contoh: Makan siang, Kopi, Gaji" maxlength="120" />
+      </label>
+      <label class="field">
+        <span>Tanggal</span>
+        <input id="txDate" type="date" required />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger-ghost" id="txDeleteBtn" hidden>Hapus</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-outline" id="txCancelBtn">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
